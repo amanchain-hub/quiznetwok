@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Networking Quiz - Class 10</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    text-align: center;
+}
+
+.container {
+    width: 60%;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+h1 {
+    color: #2c3e50;
+}
+
+#timer {
+    font-size: 20px;
+    color: red;
+    font-weight: bold;
+}
+
+.option {
+    display: block;
+    padding: 10px;
+    margin: 10px;
+    background: #ecf0f1;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: #dcdde1;
+}
+
+.correct {
+    background-color: #2ecc71 !important;
+    color: white;
+}
+
+.wrong {
+    background-color: #e74c3c !important;
+    color: white;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#scoreBox {
+    font-size: 22px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Class 10 – Networking Quiz</h1>
+    <p id="timer">Time: 10</p>
+
+    <h2 id="question"></h2>
+
+    <div id="options"></div>
+
+    <button onclick="skipQuestion()">Skip</button>
+    <button onclick="nextQuestion()">Next</button>
+
+    <div id="scoreBox"></div>
+</div>
+
+<script>
+let questions = [
+    {
+        q: "What is a computer network?",
+        options: [
+            "Collection of computers connected together",
+            "A single computer system",
+            "Software program",
+            "Operating system"
+        ],
+        answer: 0
+    },
+    {
+        q: "Which device is used to connect different networks?",
+        options: ["Switch", "Hub", "Router", "Repeater"],
+        answer: 2
+    },
+    {
+        q: "What does LAN stand for?",
+        options: [
+            "Large Area Network",
+            "Local Area Network",
+            "Long Area Network",
+            "Logical Area Network"
+        ],
+        answer: 1
+    },
+    {
+        q: "Which cable is commonly used in wired networks?",
+        options: [
+            "Coaxial cable",
+            "Twisted pair cable",
+            "Optical fiber",
+            "All of these"
+        ],
+        answer: 3
+    },
+    {
+        q: "Which network covers a large geographical area?",
+        options: ["LAN", "MAN", "WAN", "PAN"],
+        answer: 2
+    }
+];
+
+let current = 0;
+let score = 0;
+let timer = 10;
+let interval;
+let skipped = [];
+let answered = false;
+
+function loadQuestion() {
+    answered = false;
+    timer = 10;
+    document.getElementById("timer").innerText = "Time: " + timer;
+
+    if (current >= questions.length) {
+        if (skipped.length > 0) {
+            questions = skipped;
+            skipped = [];
+            current = 0;
+            loadQuestion();
+            return;
+        }
+        endQuiz();
+        return;
+    }
+
+    let q = questions[current];
+    document.getElementById("question").innerText = q.q;
+    let optionsHTML = "";
+
+    q.options.forEach((opt, i) => {
+        optionsHTML += `<div class="option" onclick="checkAnswer(this, ${i})">${opt}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = optionsHTML;
+
+    clearInterval(interval);
+    interval = setInterval(countdown, 1000);
+}
+
+function countdown() {
+    timer--;
+    document.getElementById("timer").innerText = "Time: " + timer;
+
+    if (timer === 0) {
+        clearInterval(interval);
+        skipped.push(questions[current]);
+        current++;
+        loadQuestion();
+    }
+}
+
+function checkAnswer(element, index) {
+    if (answered) return;
+    answered = true;
+    clearInterval(interval);
+
+    let correctIndex = questions[current].answer;
+    let options = document.querySelectorAll(".option");
+
+    options[correctIndex].classList.add("correct");
+
+    if (index === correctIndex) {
+        score++;
+    } else {
+        element.classList.add("wrong");
+    }
+}
+
+function nextQuestion() {
+    if (!answered) skipped.push(questions[current]);
+    current++;
+    loadQuestion();
+}
+
+function skipQuestion() {
+    skipped.push(questions[current]);
+    current++;
+    loadQuestion();
+}
+
+function endQuiz() {
+    document.getElementById("question").innerText = "Quiz Completed!";
+    document.getElementById("options").innerHTML = "";
+    document.getElementById("timer").innerText = "";
+    document.getElementById("scoreBox").innerText =
+        "Your Score: " + score + " / 5";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
